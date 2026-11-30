@@ -117,7 +117,11 @@ export async function api<T>(
 
   if (!res.ok || !json || json.success === false) {
     const message =
-      json && "message" in json ? json.message : "Something went wrong";
+      res.status === 413
+        ? "File too large. Choose a smaller image or document"
+        : json && "message" in json
+          ? json.message
+          : "Something went wrong";
     const errors = json && "errors" in json ? json.errors : undefined;
     throw new ApiRequestError(message, res.status, errors);
   }
@@ -154,13 +158,36 @@ export const authApi = {
       method: "PATCH",
       body,
     }),
-  uploadProfileImage: (file: File) => {
+  uploadProfileImage: async (file: File) => {
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowed.has(file.type)) {
+      throw new ApiRequestError(
+        "Choose a JPEG, PNG, or WebP image. Phone HEIC photos are not supported.",
+        400,
+      );
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new ApiRequestError(
+        "Image too large. Use a JPEG, PNG, or WebP under 5 MB",
+        400,
+      );
+    }
     const formData = new FormData();
     formData.append("photo", file);
-    return api<import("./types").User>("/auth/me/profile-image", {
-      method: "POST",
-      formData,
-    });
+    try {
+      return await api<import("./types").User>("/auth/me/profile-image", {
+        method: "POST",
+        formData,
+      });
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 413) {
+        throw new ApiRequestError(
+          "Image too large. Use a JPEG, PNG, or WebP under 5 MB",
+          413,
+        );
+      }
+      throw err;
+    }
   },
   changePassword: (body: {
     currentPassword: string;

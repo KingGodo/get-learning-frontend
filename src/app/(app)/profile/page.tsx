@@ -314,7 +314,8 @@ export default function ProfilePage() {
         <div>
           <h2 className="text-sm font-semibold text-brand-dark">Profile photo</h2>
           <p className="mt-0.5 text-[12px] text-zinc-400">
-            JPEG, PNG, or WebP, up to 2 MB. This photo shows on your account menu.
+            JPEG, PNG, or WebP, up to 5 MB. Phone HEIC photos are not supported.
+            This photo shows on your account menu.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
