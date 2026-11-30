@@ -278,7 +278,10 @@ export default function ProfilePage() {
       await refreshUser();
       toast.success("Profile photo saved");
     } catch (err) {
-      toastFromError(err, "Could not upload the photo");
+      toastFromError(
+        err,
+        "The photo could not be uploaded. Use JPEG, PNG, or WebP under 5 MB.",
+      );
       setPhotoPreview((current) => {
         if (current) URL.revokeObjectURL(current);
         return null;
@@ -314,7 +317,7 @@ export default function ProfilePage() {
         <div>
           <h2 className="text-sm font-semibold text-brand-dark">Profile photo</h2>
           <p className="mt-0.5 text-[12px] text-zinc-400">
-            JPEG, PNG, or WebP, up to 5 MB. Phone HEIC photos are not supported.
+            Use JPEG, PNG, or WebP under 5 MB. Phone HEIC photos will not upload.
             This photo shows on your account menu.
           </p>
         </div>

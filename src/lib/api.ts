@@ -118,7 +118,7 @@ export async function api<T>(
   if (!res.ok || !json || json.success === false) {
     const message =
       res.status === 413
-        ? "File too large. Choose a smaller image or document"
+        ? "That file is too large. Choose a smaller image or document and try again."
         : json && "message" in json
           ? json.message
           : "Something went wrong";
@@ -162,13 +162,13 @@ export const authApi = {
     const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
     if (!allowed.has(file.type)) {
       throw new ApiRequestError(
-        "Choose a JPEG, PNG, or WebP image. Phone HEIC photos are not supported.",
+        "That file type is not supported. Save the photo as JPEG, PNG, or WebP and try again. Phone HEIC photos will not upload.",
         400,
       );
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new ApiRequestError(
-        "Image too large. Use a JPEG, PNG, or WebP under 5 MB",
+        "That photo is too large. Choose an image under 5 MB.",
         400,
       );
     }
@@ -182,7 +182,7 @@ export const authApi = {
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 413) {
         throw new ApiRequestError(
-          "Image too large. Use a JPEG, PNG, or WebP under 5 MB",
+          "That photo is too large. Choose an image under 5 MB.",
           413,
         );
       }
